@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FrenchFlow — Verb Mastery</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#FAF7F2;--ink:#1A1714;--gold:#C9A84C;--gold-light:#F0E0B0;
+  --rouge:#B5341A;--sage:#3D6B4F;--sage-light:#E8F2EC;
+  --blue:#2C5F8A;--blue-light:#E3EEF7;
+  --purple:#5B3FA6;--purple-light:#EDE8F8;
+  --orange:#C4621A;--orange-light:#FCF0E6;
+  --muted:#7A746C;--border:#E8E2D8;--white:#FFFFFF;--surface:#F5F1EA;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;overflow-x:hidden}
+
+/* API SCREEN */
+#api-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
+.api-box{background:var(--white);border:1px solid var(--border);border-radius:20px;padding:48px 40px;max-width:480px;width:100%;text-align:center}
+.api-logo{font-family:'Playfair Display',serif;font-size:36px;color:var(--gold);margin-bottom:8px}
+.api-sub{font-size:11px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:28px}
+.api-box h2{font-family:'Playfair Display',serif;font-size:22px;font-weight:400;margin-bottom:10px}
+.api-box p{font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:20px}
+.api-input{width:100%;border:1px solid var(--border);border-radius:10px;padding:12px 16px;font-size:14px;font-family:'DM Sans',sans-serif;background:var(--surface);outline:none;margin-bottom:12px}
+.api-input:focus{border-color:var(--gold)}
+.api-btn{width:100%;padding:13px;background:var(--ink);color:var(--white);border:none;border-radius:10px;font-size:15px;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;transition:background 0.15s;margin-bottom:12px}
+.api-btn:hover{background:var(--gold)}
+.divider{display:flex;align-items:center;gap:12px;margin:4px 0 12px;color:var(--muted);font-size:12px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.skip-btn{width:100%;padding:11px;background:none;color:var(--muted);border:1px solid var(--border);border-radius:10px;font-size:14px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all 0.15s;margin-bottom:16px}
+.skip-btn:hover{border-color:var(--gold);color:var(--gold)}
+.api-note{font-size:12px;color:var(--muted);line-height:1.6}
+.api-note a{color:var(--gold);text-decoration:none}
+.api-error{color:var(--rouge);font-size:13px;margin-bottom:10px;display:none}
+
+/* MAIN APP */
+#app{display:none;height:100vh;max-height:100vh}
+#app.visible{display:flex}
+
+/* Sidebar */
+#sidebar{width:230px;min-width:230px;background:var(--ink);color:var(--cream);display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}
+.sidebar-logo{padding:20px 18px 14px;border-bottom:1px solid rgba(255,255,255,0.1)}
+.logo-text{font-family:'Playfair Display',serif;font-size:21px;color:var(--gold)}
+.logo-sub{font-size:10px;color:rgba(255,255,255,0.4);margin-top:2px;letter-spacing:1.5px;text-transform:uppercase}
+.nav-section{padding:14px 10px 0}
+.nav-label{font-size:10px;color:rgba(255,255,255,0.3);letter-spacing:1.5px;text-transform:uppercase;padding:0 8px;margin-bottom:6px}
+.nav-btn{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px;color:rgba(255,255,255,0.65);transition:all 0.15s;border:none;background:none;width:100%;text-align:left;font-family:'DM Sans',sans-serif}
+.nav-btn:hover{background:rgba(255,255,255,0.08);color:var(--cream)}
+.nav-btn.active{background:var(--gold);color:var(--ink);font-weight:500}
+.nav-icon{width:18px;text-align:center;font-size:14px}
+.sidebar-footer{margin-top:auto;padding:14px;border-top:1px solid rgba(255,255,255,0.1)}
+.sf-text{font-size:11px;color:rgba(255,255,255,0.3);text-align:center}
+.prog-bar-outer{height:4px;background:rgba(255,255,255,0.1);border-radius:2px;margin-top:6px}
+.prog-bar-inner{height:4px;background:var(--gold);border-radius:2px;transition:width 0.5s}
+.chg-key{display:block;width:100%;margin-top:8px;background:none;border:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.35);border-radius:6px;padding:5px;font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s}
+.chg-key:hover{border-color:rgba(255,255,255,0.4);color:rgba(255,255,255,0.7)}
+
+/* Main */
+#main{flex:1;overflow-y:auto;display:flex;flex-direction:column;min-width:0}
+.top-bar{padding:14px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:var(--white);position:sticky;top:0;z-index:10;flex-wrap:wrap}
+.top-bar h1{font-family:'Playfair Display',serif;font-size:19px;font-weight:400;flex:1}
+.badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.bg-gold{background:var(--gold-light);color:#7A5A10}
+.bg-sage{background:var(--sage-light);color:var(--sage)}
+.bg-blue{background:var(--blue-light);color:var(--blue)}
+.bg-purple{background:var(--purple-light);color:var(--purple)}
+.bg-orange{background:var(--orange-light);color:var(--orange)}
+.content{padding:24px;flex:1}
+
+/* Group tabs */
+.group-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.gtab{padding:7px 14px;border-radius:20px;border:1px solid var(--border);background:var(--white);cursor:pointer;font-size:12px;font-family:'DM Sans',sans-serif;font-weight:500;color:var(--muted);transition:all 0.15s}
+.gtab:hover{border-color:var(--gold)}
+.gtab.active{color:var(--white);border-color:transparent}
+.gtab.g-er{background:var(--sage)}.gtab.g-ir{background:var(--blue)}.gtab.g-re{background:var(--purple)}.gtab.g-irr{background:var(--orange)}.gtab.g-all{background:var(--ink)}
+
+/* Letter filter */
+.letter-filter{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:18px}
+.lbtn{width:32px;height:32px;border-radius:7px;border:1px solid var(--border);background:var(--white);cursor:pointer;font-size:12px;font-weight:500;color:var(--muted);transition:all 0.15s;font-family:'DM Sans',sans-serif}
+.lbtn:hover{border-color:var(--gold);color:var(--gold)}
+.lbtn.active{background:var(--gold);color:var(--white);border-color:var(--gold)}
+.lbtn.all-l{width:auto;padding:0 12px;font-size:11px}
+
+/* Flashcard grid */
+.fc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.fcard{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:16px;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden}
+.fcard:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,0.07)}
+.fcard.mastered{border-color:var(--sage);background:var(--sage-light)}
+.fcard.mastered::after{content:'✓';position:absolute;top:8px;right:10px;color:var(--sage);font-size:13px;font-weight:700}
+.fcard-fr{font-family:'Playfair Display',serif;font-size:17px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.fcard-en{font-size:12px;color:var(--muted)}
+.fcard-group{font-size:10px;padding:2px 7px;border-radius:8px;display:inline-block;margin-top:6px;font-weight:500}
+.fcard-group.g-er{background:var(--sage-light);color:var(--sage)}
+.fcard-group.g-ir{background:var(--blue-light);color:var(--blue)}
+.fcard-group.g-re{background:var(--purple-light);color:var(--purple)}
+.fcard-group.g-irr{background:var(--orange-light);color:var(--orange)}
+
+/* Study Modal */
+#study-modal{display:none;position:fixed;inset:0;background:rgba(26,23,20,0.85);z-index:200;align-items:center;justify-content:center}
+#study-modal.open{display:flex}
+.study-card{background:var(--white);border-radius:20px;width:560px;max-width:96vw;max-height:92vh;overflow-y:auto}
+.sh{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.close-btn{background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);line-height:1}
+.close-btn:hover{color:var(--ink)}
+.flip-area{padding:28px 22px;text-align:center;min-height:170px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.card-fr{font-family:'Playfair Display',serif;font-size:40px;font-style:italic;color:var(--ink);margin-bottom:10px}
+.card-en{font-size:17px;color:var(--sage);font-weight:500;opacity:0;transition:opacity 0.3s}
+.card-en.show{opacity:1}
+.flip-hint{font-size:12px;color:var(--muted);margin-top:14px}
+.conj-preview{padding:10px 22px;background:var(--surface);font-size:13px;color:var(--muted);border-top:1px solid var(--border)}
+.card-actions{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap}
+.abtn{padding:8px 14px;border-radius:9px;border:1px solid var(--border);background:var(--white);cursor:pointer;font-size:13px;font-family:'DM Sans',sans-serif;font-weight:500;transition:all 0.15s}
+.abtn:hover{border-color:var(--gold);color:var(--gold)}
+.abtn.primary{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.abtn.primary:hover{background:var(--gold);border-color:var(--gold)}
+.abtn.success{background:var(--sage);color:var(--white);border-color:var(--sage)}
+
+/* Notebook */
+.nb-section{background:var(--white);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:18px}
+.nb-hdr{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.nb-title{font-weight:500;font-size:14px}
+.canvas-ctrls{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.cdot{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all 0.15s;flex-shrink:0}
+.cdot.active{border-color:var(--ink);transform:scale(1.25)}
+.sbtn{padding:3px 9px;border-radius:5px;border:1px solid var(--border);background:none;cursor:pointer;font-size:11px;font-family:'DM Sans',sans-serif}
+.sbtn.active{background:var(--ink);color:var(--white)}
+#drawCanvas{display:block;width:100%;touch-action:none;cursor:crosshair;background:repeating-linear-gradient(transparent,transparent 31px,#E8E2D8 31px,#E8E2D8 32px);background-color:#FDFCFA}
+.canvas-bottom{padding:9px 16px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.smbtn{padding:5px 12px;border-radius:7px;border:1px solid var(--border);background:none;cursor:pointer;font-size:12px;font-family:'DM Sans',sans-serif;transition:all 0.15s}
+.smbtn:hover{background:var(--surface)}
+
+/* AI Chat */
+.ai-section{background:var(--white);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.ai-hdr{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.aidot{width:7px;height:7px;border-radius:50%;background:var(--sage);animation:pulse 2s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.chat-msgs{padding:14px;max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.msg{padding:9px 13px;border-radius:12px;font-size:13px;line-height:1.65;max-width:92%;white-space:pre-wrap}
+.msg.ai{background:var(--surface);color:var(--ink);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.user{background:var(--ink);color:var(--cream);align-self:flex-end;border-bottom-right-radius:4px}
+.qprompts{padding:0 14px 10px;display:flex;flex-wrap:wrap;gap:5px}
+.qp{padding:4px 11px;border-radius:20px;border:1px solid var(--border);background:none;cursor:pointer;font-size:11px;font-family:'DM Sans',sans-serif;color:var(--muted);transition:all 0.15s}
+.qp:hover{border-color:var(--gold);color:var(--gold)}
+.chat-row{padding:10px 14px;border-top:1px solid var(--border);display:flex;gap:8px}
+.chat-in{flex:1;border:1px solid var(--border);border-radius:9px;padding:8px 13px;font-size:13px;font-family:'DM Sans',sans-serif;background:var(--surface);outline:none;resize:none;min-height:38px}
+.chat-in:focus{border-color:var(--gold)}
+.send-btn{padding:8px 16px;background:var(--ink);color:var(--white);border:none;border-radius:9px;cursor:pointer;font-size:13px;font-family:'DM Sans',sans-serif;transition:background 0.15s;white-space:nowrap}
+.send-btn:hover{background:var(--gold)}
+.send-btn:disabled{opacity:0.5;cursor:not-allowed}
+
+/* Conjugation */
+.conj-table{background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.conj-hdr{padding:12px 18px;display:flex;align-items:baseline;gap:10px}
+.conj-row{padding:10px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.conj-row:last-child{border-bottom:none}
+.conj-row:nth-child(odd){background:var(--surface)}
+.conj-p{color:var(--muted);font-size:12px}
+.conj-v{font-family:'Playfair Display',serif;font-size:15px;color:var(--ink)}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;margin-bottom:20px}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:18px;text-align:center}
+.stat-num{font-family:'Playfair Display',serif;font-size:34px;color:var(--ink);margin-bottom:3px}
+.stat-lbl{font-size:11px;color:var(--muted)}
+.prog-section{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px}
+.prog-item{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.prog-lbl{width:90px;font-size:12px;color:var(--muted)}
+.prog-track{flex:1;height:5px;background:var(--surface);border-radius:3px}
+.prog-fill{height:5px;border-radius:3px;transition:width 0.5s}
+.prog-count{font-size:12px;font-weight:500;min-width:40px;text-align:right}
+
+/* GAMES */
+.game-select{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:24px}
+.game-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:22px;cursor:pointer;transition:all 0.2s;text-align:center}
+.game-card:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,0.07)}
+.game-icon{font-size:32px;margin-bottom:10px}
+.game-title{font-family:'Playfair Display',serif;font-size:16px;margin-bottom:5px}
+.game-desc{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* Translation game */
+.game-area{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:28px;max-width:580px;margin:0 auto}
+.game-q{font-family:'Playfair Display',serif;font-size:28px;font-style:italic;text-align:center;margin-bottom:8px;color:var(--ink)}
+.game-hint{font-size:13px;color:var(--muted);text-align:center;margin-bottom:22px}
+.game-input{width:100%;border:2px solid var(--border);border-radius:10px;padding:13px 16px;font-size:16px;font-family:'Playfair Display',serif;font-style:italic;outline:none;text-align:center;transition:border-color 0.15s}
+.game-input:focus{border-color:var(--gold)}
+.game-input.correct{border-color:var(--sage);background:var(--sage-light)}
+.game-input.wrong{border-color:var(--rouge);background:#FFF0EE}
+.game-btns{display:flex;gap:8px;margin-top:14px;justify-content:center}
+.game-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.opt-btn{padding:13px;border:2px solid var(--border);border-radius:10px;background:var(--white);cursor:pointer;font-size:14px;font-family:'DM Sans',sans-serif;transition:all 0.15s;line-height:1.3}
+.opt-btn:hover{border-color:var(--gold)}
+.opt-btn.correct{border-color:var(--sage);background:var(--sage-light);color:var(--sage)}
+.opt-btn.wrong{border-color:var(--rouge);background:#FFF0EE;color:var(--rouge)}
+.opt-btn.disabled{pointer-events:none;opacity:0.6}
+.score-bar{display:flex;gap:16px;justify-content:center;margin-bottom:20px}
+.score-item{text-align:center;padding:10px 18px;background:var(--white);border:1px solid var(--border);border-radius:10px}
+.score-n{font-family:'Playfair Display',serif;font-size:24px}
+.score-l{font-size:11px;color:var(--muted)}
+.feedback{font-size:14px;margin:10px 0;text-align:center;font-weight:500;min-height:22px}
+.feedback.ok{color:var(--sage)}
+.feedback.bad{color:var(--rouge)}
+
+/* Matching game */
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.match-col{display:flex;flex-direction:column;gap:8px}
+.match-card{padding:12px 14px;border:2px solid var(--border);border-radius:10px;cursor:pointer;font-size:14px;transition:all 0.15s;user-select:none;text-align:center}
+.match-card:hover{border-color:var(--gold)}
+.match-card.selected{border-color:var(--gold);background:var(--gold-light)}
+.match-card.matched{border-color:var(--sage);background:var(--sage-light);color:var(--sage);pointer-events:none}
+.match-card.wrong-flash{border-color:var(--rouge);background:#FFF0EE;animation:shake 0.3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* Sentence Builder */
+.sb-sentence{min-height:54px;border:2px dashed var(--border);border-radius:10px;padding:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px;background:var(--surface)}
+.sb-word{padding:5px 12px;background:var(--white);border:1px solid var(--border);border-radius:20px;font-size:14px;cursor:pointer;transition:all 0.15s;font-family:'Playfair Display',serif}
+.sb-word:hover{border-color:var(--rouge);color:var(--rouge)}
+.word-bank{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+.bank-word{padding:7px 14px;background:var(--white);border:1px solid var(--border);border-radius:20px;font-size:14px;cursor:pointer;transition:all 0.15s;font-family:'Playfair Display',serif}
+.bank-word:hover{border-color:var(--gold);background:var(--gold-light)}
+.bank-word.used{opacity:0.3;pointer-events:none}
+
+/* Listening game */
+.listen-btn{display:flex;align-items:center;justify-content:center;gap:10px;padding:20px 30px;background:var(--blue-light);border:2px solid var(--blue);border-radius:14px;cursor:pointer;font-size:16px;font-family:'DM Sans',sans-serif;color:var(--blue);font-weight:500;transition:all 0.15s;width:100%;margin-bottom:16px}
+.listen-btn:hover{background:var(--blue);color:var(--white)}
+
+/* Pill tabs */
+.pill-tabs{display:flex;gap:4px;background:var(--surface);padding:4px;border-radius:10px;margin-bottom:18px;flex-wrap:wrap}
+.ptab{padding:6px 14px;border-radius:7px;cursor:pointer;font-size:13px;border:none;background:none;font-family:'DM Sans',sans-serif;color:var(--muted);transition:all 0.15s}
+.ptab.active{background:var(--white);color:var(--ink);font-weight:500;box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+
+/* Misc */
+.section-sub{color:var(--muted);font-size:13px;margin-bottom:20px;line-height:1.6}
+.action-btn{padding:9px 16px;border-radius:10px;border:1px solid var(--border);background:var(--white);cursor:pointer;font-size:13px;font-family:'DM Sans',sans-serif;font-weight:500;transition:all 0.15s}
+.action-btn:hover{border-color:var(--gold);color:var(--gold)}
+.action-btn.primary{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.action-btn.primary:hover{background:var(--gold);border-color:var(--gold)}
+.progress-ring{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:3px solid var(--gold-light);border-top-color:var(--gold);margin-bottom:12px}
+
+@media(max-width:600px){
+  #sidebar{width:180px;min-width:0}
+  .content{padding:14px}
+  .top-bar{padding:10px 14px}
+  .game-select{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- API Key Screen -->
+<div id="api-screen">
+  <div class="api-box">
+    <div class="api-logo">FrenchFlow</div>
+    <div class="api-sub">Verb Mastery · All Groups</div>
+    <h2>Welcome! Set up your AI Tutor</h2>
+    <p>Enter your Anthropic API key to unlock the AI tutor. Everything else works without a key.</p>
+    <p id="api-error" class="api-error">Invalid key. Make sure it starts with sk-ant-</p>
+    <input type="password" id="api-key-input" class="api-input" placeholder="sk-ant-api03-..." autocomplete="off"/>
+    <button class="api-btn" onclick="saveApiKey()">Save Key &amp; Start →</button>
+    <div class="divider">or</div>
+    <button class="skip-btn" onclick="skipKey()">Skip — use without AI Tutor</button>
+    <div class="api-note">Get a free key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> · Stored locally in your browser only.</div>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="app">
+  <nav id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-text">FrenchFlow</div>
+      <div class="logo-sub">Verb Mastery</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Study</div>
+      <button class="nav-btn active" onclick="showView('flashcards')" id="nav-flashcards"><span class="nav-icon">🃏</span>Flashcards</button>
+      <button class="nav-btn" onclick="showView('notebook')" id="nav-notebook"><span class="nav-icon">✏️</span>Notebook</button>
+      <button class="nav-btn" onclick="showView('conjugation')" id="nav-conjugation"><span class="nav-icon">📋</span>Conjugation</button>
+    </div>
+    <div class="nav-section" style="margin-top:12px">
+      <div class="nav-label">Activities</div>
+      <button class="nav-btn" onclick="showView('games')" id="nav-games"><span class="nav-icon">🎮</span>Fun Activities</button>
+      <button class="nav-btn" onclick="showView('ai-tutor')" id="nav-ai-tutor"><span class="nav-icon">🤖</span>AI Tutor</button>
+    </div>
+    <div class="nav-section" style="margin-top:12px">
+      <div class="nav-label">Progress</div>
+      <button class="nav-btn" onclick="showView('stats')" id="nav-stats"><span class="nav-icon">📊</span>My Stats</button>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sf-text" id="mastered-count">0 / 0 mastered</div>
+      <div class="prog-bar-outer"><div class="prog-bar-inner" id="sidebar-progress" style="width:0%"></div></div>
+      <button class="chg-key" onclick="changeKey()">⚙ Add / Change API Key</button>
+    </div>
+  </nav>
+  <main id="main">
+    <div id="view-flashcards"></div>
+    <div id="view-notebook" style="display:none"></div>
+    <div id="view-conjugation" style="display:none"></div>
+    <div id="view-games" style="display:none"></div>
+    <div id="view-ai-tutor" style="display:none"></div>
+    <div id="view-stats" style="display:none"></div>
+  </main>
+</div>
+
+<!-- Study Modal -->
+<div id="study-modal">
+  <div class="study-card">
+    <div class="sh">
+      <div>
+        <div id="modal-word" style="font-family:'Playfair Display',serif;font-size:19px;font-style:italic"></div>
+        <div id="modal-meta" style="font-size:11px;color:var(--muted);margin-top:2px"></div>
+      </div>
+      <button class="close-btn" onclick="closeStudy()">✕</button>
+    </div>
+    <div class="flip-area" onclick="revealCard()">
+      <div class="card-fr" id="modal-fr"></div>
+      <div class="card-en" id="modal-en"></div>
+      <div class="flip-hint" id="flip-hint">Tap to reveal translation</div>
+    </div>
+    <div class="conj-preview" id="conj-prev"></div>
+    <div class="card-actions">
+      <button class="abtn success" onclick="markMastered()">✓ Mastered</button>
+      <button class="abtn" onclick="studyWithAI()">🤖 Ask AI</button>
+      <button class="abtn" onclick="goConjugate()">📋 Conjugate</button>
+      <button class="abtn primary" onclick="nextCard()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+// VERB DATA — All Groups
+// ════════════════════════════════════════
+const VERBS = [
+  // ─── GROUP 1: Regular -ER ───
+  {fr:"Accepter",en:"To accept",g:"er",letter:"A"},
+  {fr:"Admirer",en:"To admire",g:"er",letter:"A"},
+  {fr:"Adorer",en:"To adore / love",g:"er",letter:"A"},
+  {fr:"Aider",en:"To help",g:"er",letter:"A"},
+  {fr:"Aimer",en:"To like / love",g:"er",letter:"A"},
+  {fr:"Ajouter",en:"To add",g:"er",letter:"A"},
+  {fr:"Allumer",en:"To turn on",g:"er",letter:"A"},
+  {fr:"S'amuser",en:"To have fun",g:"er",letter:"A",ref:true},
+  {fr:"Apporter",en:"To bring",g:"er",letter:"A"},
+  {fr:"Arrêter",en:"To stop",g:"er",letter:"A"},
+  {fr:"Arriver",en:"To arrive",g:"er",letter:"A"},
+  {fr:"Attraper",en:"To catch",g:"er",letter:"A"},
+  {fr:"Se brosser",en:"To brush",g:"er",letter:"B",ref:true},
+  {fr:"Brûler",en:"To burn",g:"er",letter:"B"},
+  {fr:"Se cacher",en:"To hide",g:"er",letter:"C",ref:true},
+  {fr:"Se casser",en:"To break",g:"er",letter:"C",ref:true},
+  {fr:"Causer",en:"To cause",g:"er",letter:"C"},
+  {fr:"Chanter",en:"To sing",g:"er",letter:"C"},
+  {fr:"Chasser",en:"To hunt",g:"er",letter:"C"},
+  {fr:"Chercher",en:"To search",g:"er",letter:"C"},
+  {fr:"Commander",en:"To order",g:"er",letter:"C"},
+  {fr:"Continuer",en:"To continue",g:"er",letter:"C"},
+  {fr:"Se coucher",en:"To go to bed",g:"er",letter:"C",ref:true},
+  {fr:"Couper",en:"To cut",g:"er",letter:"C"},
+  {fr:"Créer",en:"To create",g:"er",letter:"C"},
+  {fr:"Crier",en:"To scream",g:"er",letter:"C"},
+  {fr:"Cuisiner",en:"To cook",g:"er",letter:"C"},
+  {fr:"Danser",en:"To dance",g:"er",letter:"D"},
+  {fr:"Décider",en:"To decide",g:"er",letter:"D"},
+  {fr:"Déjeuner",en:"To have lunch",g:"er",letter:"D"},
+  {fr:"Demander",en:"To ask",g:"er",letter:"D"},
+  {fr:"Dépenser",en:"To spend",g:"er",letter:"D"},
+  {fr:"Dessiner",en:"To draw",g:"er",letter:"D"},
+  {fr:"Deviner",en:"To guess",g:"er",letter:"D"},
+  {fr:"Dîner",en:"To have dinner",g:"er",letter:"D"},
+  {fr:"Discuter",en:"To discuss",g:"er",letter:"D"},
+  {fr:"Donner",en:"To give",g:"er",letter:"D"},
+  {fr:"Douter",en:"To doubt",g:"er",letter:"D"},
+  {fr:"Écouter",en:"To listen",g:"er",letter:"E"},
+  {fr:"Entrer",en:"To enter",g:"er",letter:"E"},
+  {fr:"Étudier",en:"To study",g:"er",letter:"E"},
+  {fr:"S'excuser",en:"To apologize",g:"er",letter:"E",ref:true},
+  {fr:"Fermer",en:"To close",g:"er",letter:"F"},
+  {fr:"Fêter",en:"To celebrate",g:"er",letter:"F"},
+  {fr:"Gagner",en:"To win / earn",g:"er",letter:"G"},
+  {fr:"Garder",en:"To keep",g:"er",letter:"G"},
+  {fr:"Gaspiller",en:"To waste",g:"er",letter:"G"},
+  {fr:"Goûter",en:"To taste",g:"er",letter:"G"},
+  {fr:"S'habiller",en:"To get dressed",g:"er",letter:"H",ref:true},
+  {fr:"Habiter",en:"To live",g:"er",letter:"H"},
+  {fr:"Hésiter",en:"To hesitate",g:"er",letter:"H"},
+  {fr:"Ignorer",en:"To ignore",g:"er",letter:"I"},
+  {fr:"Inviter",en:"To invite",g:"er",letter:"I"},
+  {fr:"Jouer",en:"To play",g:"er",letter:"J"},
+  {fr:"Jurer",en:"To swear / vow",g:"er",letter:"J"},
+  {fr:"Laisser",en:"To leave / let",g:"er",letter:"L"},
+  {fr:"Laver",en:"To wash",g:"er",letter:"L"},
+  {fr:"Se laver",en:"To wash oneself",g:"er",letter:"L",ref:true},
+  {fr:"Louer",en:"To rent",g:"er",letter:"L"},
+  {fr:"Se maquiller",en:"To put on makeup",g:"er",letter:"M",ref:true},
+  {fr:"Marcher",en:"To walk / work",g:"er",letter:"M"},
+  {fr:"Mesurer",en:"To measure",g:"er",letter:"M"},
+  {fr:"Monter",en:"To go up / climb",g:"er",letter:"M"},
+  {fr:"Montrer",en:"To show",g:"er",letter:"M"},
+  {fr:"Nettoyer",en:"To clean",g:"er",letter:"N"},
+  {fr:"Nier",en:"To deny",g:"er",letter:"N"},
+  {fr:"Noter",en:"To note",g:"er",letter:"N"},
+  {fr:"S'occuper",en:"To take care of",g:"er",letter:"O",ref:true},
+  {fr:"Oublier",en:"To forget",g:"er",letter:"O"},
+  {fr:"Parler",en:"To speak",g:"er",letter:"P"},
+  {fr:"Passer",en:"To pass",g:"er",letter:"P"},
+  {fr:"Penser",en:"To think",g:"er",letter:"P"},
+  {fr:"Pleurer",en:"To cry",g:"er",letter:"P"},
+  {fr:"Porter",en:"To carry / wear",g:"er",letter:"P"},
+  {fr:"Poser",en:"To put down",g:"er",letter:"P"},
+  {fr:"Préparer",en:"To prepare",g:"er",letter:"P"},
+  {fr:"Quitter",en:"To leave",g:"er",letter:"Q"},
+  {fr:"Raconter",en:"To tell a story",g:"er",letter:"R"},
+  {fr:"Regarder",en:"To watch",g:"er",letter:"R"},
+  {fr:"Rencontrer",en:"To meet",g:"er",letter:"R"},
+  {fr:"Réparer",en:"To repair",g:"er",letter:"R"},
+  {fr:"Se reposer",en:"To rest",g:"er",letter:"R",ref:true},
+  {fr:"Rester",en:"To stay",g:"er",letter:"R"},
+  {fr:"Retourner",en:"To return",g:"er",letter:"R"},
+  {fr:"Rêver",en:"To dream",g:"er",letter:"R"},
+  {fr:"Sauter",en:"To jump",g:"er",letter:"S"},
+  {fr:"Sembler",en:"To seem",g:"er",letter:"S"},
+  {fr:"Signer",en:"To sign",g:"er",letter:"S"},
+  {fr:"Téléphoner",en:"To phone",g:"er",letter:"T"},
+  {fr:"Tenter",en:"To try",g:"er",letter:"T"},
+  {fr:"Tomber",en:"To fall",g:"er",letter:"T"},
+  {fr:"Tourner",en:"To turn",g:"er",letter:"T"},
+  {fr:"Travailler",en:"To work",g:"er",letter:"T"},
+  {fr:"Traverser",en:"To cross",g:"er",letter:"T"},
+  {fr:"Trouver",en:"To find",g:"er",letter:"T"},
+  {fr:"User",en:"To wear out",g:"er",letter:"U"},
+  {fr:"Utiliser",en:"To use",g:"er",letter:"U"},
+  {fr:"Vérifier",en:"To check",g:"er",letter:"V"},
+  {fr:"Visiter",en:"To visit",g:"er",letter:"V"},
+
+  // ─── GROUP 2: Regular -IR ───
+  {fr:"Finir",en:"To finish",g:"ir",letter:"F"},
+  {fr:"Choisir",en:"To choose",g:"ir",letter:"C"},
+  {fr:"Réussir",en:"To succeed",g:"ir",letter:"R"},
+  {fr:"Grandir",en:"To grow up",g:"ir",letter:"G"},
+  {fr:"Rougir",en:"To blush / redden",g:"ir",letter:"R"},
+  {fr:"Grossir",en:"To gain weight",g:"ir",letter:"G"},
+  {fr:"Maigrir",en:"To lose weight",g:"ir",letter:"M"},
+  {fr:"Vieillir",en:"To grow old",g:"ir",letter:"V"},
+  {fr:"Nourrir",en:"To feed / nourish",g:"ir",letter:"N"},
+  {fr:"Obéir",en:"To obey",g:"ir",letter:"O"},
+  {fr:"Punir",en:"To punish",g:"ir",letter:"P"},
+  {fr:"Réfléchir",en:"To reflect / think",g:"ir",letter:"R"},
+  {fr:"Remplir",en:"To fill",g:"ir",letter:"R"},
+  {fr:"Saisir",en:"To seize / grab",g:"ir",letter:"S"},
+  {fr:"Subir",en:"To undergo / suffer",g:"ir",letter:"S"},
+  {fr:"Guérir",en:"To heal / cure",g:"ir",letter:"G"},
+  {fr:"Agir",en:"To act",g:"ir",letter:"A"},
+  {fr:"Applaudir",en:"To applaud",g:"ir",letter:"A"},
+  {fr:"Bâtir",en:"To build",g:"ir",letter:"B"},
+  {fr:"Bondir",en:"To leap / spring",g:"ir",letter:"B"},
+  {fr:"Établir",en:"To establish",g:"ir",letter:"E"},
+  {fr:"Garantir",en:"To guarantee",g:"ir",letter:"G"},
+  {fr:"Investir",en:"To invest",g:"ir",letter:"I"},
+  {fr:"Ralentir",en:"To slow down",g:"ir",letter:"R"},
+  {fr:"Ravir",en:"To delight",g:"ir",letter:"R"},
+  {fr:"Réunir",en:"To unite / gather",g:"ir",letter:"R"},
+  {fr:"Trahir",en:"To betray",g:"ir",letter:"T"},
+  {fr:"Unir",en:"To unite",g:"ir",letter:"U"},
+  {fr:"Fournir",en:"To provide / supply",g:"ir",letter:"F"},
+  {fr:"Avertir",en:"To warn",g:"ir",letter:"A"},
+
+  // ─── GROUP 3: Regular -RE ───
+  {fr:"Attendre",en:"To wait",g:"re",letter:"A"},
+  {fr:"Vendre",en:"To sell",g:"re",letter:"V"},
+  {fr:"Entendre",en:"To hear",g:"re",letter:"E"},
+  {fr:"Perdre",en:"To lose",g:"re",letter:"P"},
+  {fr:"Répondre",en:"To answer",g:"re",letter:"R"},
+  {fr:"Descendre",en:"To go down",g:"re",letter:"D"},
+  {fr:"Défendre",en:"To defend",g:"re",letter:"D"},
+  {fr:"Dépendre",en:"To depend",g:"re",letter:"D"},
+  {fr:"Fondre",en:"To melt",g:"re",letter:"F"},
+  {fr:"Mordre",en:"To bite",g:"re",letter:"M"},
+  {fr:"Rendre",en:"To give back",g:"re",letter:"R"},
+  {fr:"Répandre",en:"To spread",g:"re",letter:"R"},
+  {fr:"Tendre",en:"To stretch / hand",g:"re",letter:"T"},
+  {fr:"Tordre",en:"To twist",g:"re",letter:"T"},
+  {fr:"Correspondre",en:"To correspond",g:"re",letter:"C"},
+
+  // ─── GROUP 4: Key Irregular Verbs ───
+  {fr:"Être",en:"To be",g:"irr",letter:"E"},
+  {fr:"Avoir",en:"To have",g:"irr",letter:"A"},
+  {fr:"Aller",en:"To go",g:"irr",letter:"A"},
+  {fr:"Faire",en:"To do / make",g:"irr",letter:"F"},
+  {fr:"Pouvoir",en:"To be able to / can",g:"irr",letter:"P"},
+  {fr:"Vouloir",en:"To want",g:"irr",letter:"V"},
+  {fr:"Savoir",en:"To know",g:"irr",letter:"S"},
+  {fr:"Devoir",en:"To have to / must",g:"irr",letter:"D"},
+  {fr:"Venir",en:"To come",g:"irr",letter:"V"},
+  {fr:"Partir",en:"To leave",g:"irr",letter:"P"},
+  {fr:"Sortir",en:"To go out",g:"irr",letter:"S"},
+  {fr:"Dormir",en:"To sleep",g:"irr",letter:"D"},
+  {fr:"Sentir",en:"To feel / smell",g:"irr",letter:"S"},
+  {fr:"Mentir",en:"To lie",g:"irr",letter:"M"},
+  {fr:"Prendre",en:"To take",g:"irr",letter:"P"},
+  {fr:"Apprendre",en:"To learn",g:"irr",letter:"A"},
+  {fr:"Comprendre",en:"To understand",g:"irr",letter:"C"},
+  {fr:"Mettre",en:"To put / place",g:"irr",letter:"M"},
+  {fr:"Dire",en:"To say / tell",g:"irr",letter:"D"},
+  {fr:"Lire",en:"To read",g:"irr",letter:"L"},
+  {fr:"Écrire",en:"To write",g:"irr",letter:"E"},
+  {fr:"Voir",en:"To see",g:"irr",letter:"V"},
+  {fr:"Croire",en:"To believe",g:"irr",letter:"C"},
+  {fr:"Recevoir",en:"To receive",g:"irr",letter:"R"},
+  {fr:"Tenir",en:"To hold",g:"irr",letter:"T"},
+  {fr:"Ouvrir",en:"To open",g:"irr",letter:"O"},
+  {fr:"Couvrir",en:"To cover",g:"irr",letter:"C"},
+  {fr:"Offrir",en:"To offer",g:"irr",letter:"O"},
+  {fr:"Courir",en:"To run",g:"irr",letter:"C"},
+  {fr:"Connaître",en:"To know (a person)",g:"irr",letter:"C"},
+  {fr:"Naître",en:"To be born",g:"irr",letter:"N"},
+  {fr:"Vivre",en:"To live",g:"irr",letter:"V"},
+  {fr:"Suivre",en:"To follow",g:"irr",letter:"S"},
+  {fr:"Conduire",en:"To drive",g:"irr",letter:"C"},
+  {fr:"Produire",en:"To produce",g:"irr",letter:"P"},
+  {fr:"Rire",en:"To laugh",g:"irr",letter:"R"},
+  {fr:"Plaire",en:"To please",g:"irr",letter:"P"},
+  {fr:"Boire",en:"To drink",g:"irr",letter:"B"},
+  {fr:"Mourir",en:"To die",g:"irr",letter:"M"},
+  {fr:"Battre",en:"To beat",g:"irr",letter:"B"},
+  {fr:"Peindre",en:"To paint",g:"irr",letter:"P"},
+  {fr:"Joindre",en:"To join",g:"irr",letter:"J"},
+  {fr:"Plaindre",en:"To pity",g:"irr",letter:"P"},
+  {fr:"Craindre",en:"To fear",g:"irr",letter:"C"},
+  {fr:"Valoir",en:"To be worth",g:"irr",letter:"V"},
+  {fr:"Falloir",en:"To be necessary",g:"irr",letter:"F"},
+  {fr:"Pleuvoir",en:"To rain",g:"irr",letter:"P"},
+  {fr:"Résoudre",en:"To solve",g:"irr",letter:"R"},
+  {fr:"Suffire",en:"To suffice",g:"irr",letter:"S"},
+  {fr:"S'asseoir",en:"To sit down",g:"irr",letter:"A",ref:true},
+];
+
+const GROUP_LABELS = {er:'Group 1 · Regular -ER',ir:'Group 2 · Regular -IR',re:'Group 3 · Regular -RE',irr:'Group 4 · Irregular'};
+const GROUP_COLORS = {er:'var(--sage)',ir:'var(--blue)',re:'var(--purple)',irr:'var(--orange)'};
+
+const CONJ = {
+  er:{endings:['e','es','e','ons','ez','ent'],getRoot:fr=>fr.replace(/^(Se |S')/i,'').toLowerCase().replace(/er$/,'')},
+  ir:{endings:['is','is','it','issons','issez','issent'],getRoot:fr=>fr.toLowerCase().replace(/ir$/,'')},
+  re:{endings:['ds','ds','d','dons','dez','dent'],getRoot:fr=>fr.toLowerCase().replace(/re$/,'')},
+  irr:{
+    custom:{
+      'Être':['suis','es','est','sommes','êtes','sont'],
+      'Avoir':['ai','as','a','avons','avez','ont'],
+      'Aller':['vais','vas','va','allons','allez','vont'],
+      'Faire':['fais','fais','fait','faisons','faites','font'],
+      'Pouvoir':['peux','peux','peut','pouvons','pouvez','peuvent'],
+      'Vouloir':['veux','veux','veut','voulons','voulez','veulent'],
+      'Savoir':['sais','sais','sait','savons','savez','savent'],
+      'Devoir':['dois','dois','doit','devons','devez','doivent'],
+      'Venir':['viens','viens','vient','venons','venez','viennent'],
+      'Partir':['pars','pars','part','partons','partez','partent'],
+      'Sortir':['sors','sors','sort','sortons','sortez','sortent'],
+      'Dormir':['dors','dors','dort','dormons','dormez','dorment'],
+      'Prendre':['prends','prends','prend','prenons','prenez','prennent'],
+      'Mettre':['mets','mets','met','mettons','mettez','mettent'],
+      'Dire':['dis','dis','dit','disons','dites','disent'],
+      'Lire':['lis','lis','lit','lisons','lisez','lisent'],
+      'Écrire':['écris','écris','écrit','écrivons','écrivez','écrivent'],
+      'Voir':['vois','vois','voit','voyons','voyez','voient'],
+      'Boire':['bois','bois','boit','buvons','buvez','boivent'],
+      'Courir':['cours','cours','court','courons','courez','courent'],
+      'Vivre':['vis','vis','vit','vivons','vivez','vivent'],
+      'Rire':['ris','ris','rit','rions','riez','rient'],
+      'Ouvrir':['ouvre','ouvres','ouvre','ouvrons','ouvrez','ouvrent'],
+    }
+  }
+};
+
+const PRONOUNS = ['je','tu','il/elle','nous','vous','ils/elles'];
+
+function getConjugations(v){
+  if(v.g==='irr'){
+    const custom=CONJ.irr.custom[v.fr];
+    if(custom) return custom;
+    return PRONOUNS.map((_,i)=>v.fr.toLowerCase().replace(/r$/,'')+(i<3?'s':'ons'));
+  }
+  const c=CONJ[v.g];
+  const root=c.getRoot(v.fr);
+  return c.endings.map(e=>root+e);
+}
+
+// ════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════
+let mastered = JSON.parse(localStorage.getItem('ff_mastered')||'[]');
+let currentView = 'flashcards';
+let selectedGroup = 'all';
+let selectedLetter = null;
+let currentModalIdx = 0;
+let revealed = false;
+let conjFilter = '';
+let studyVerbForAI = null;
+let chatHistory = [];
+let aiMode = 'practice';
+let canvas, ctx, drawing=false, currentColor='#1A1714', lineWidth=3, strokes=[], currentStroke=[];
+let gameState = {};
+
+// ════════════════════════════════════════
+// API KEY
+// ════════════════════════════════════════
+function saveApiKey(){
+  const k=document.getElementById('api-key-input').value.trim();
+  if(!k||!k.startsWith('sk-ant')){document.getElementById('api-error').style.display='block';return;}
+  localStorage.setItem('ff_apikey',k);
+  document.getElementById('api-error').style.display='none';
+  launchApp();
+}
+function skipKey(){localStorage.setItem('ff_skipped','1');launchApp();}
+function changeKey(){
+  localStorage.removeItem('ff_apikey');localStorage.removeItem('ff_skipped');
+  document.getElementById('api-screen').style.display='flex';
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('api-key-input').value='';
+}
+function getKey(){return localStorage.getItem('ff_apikey')||''}
+function launchApp(){
+  document.getElementById('api-screen').style.display='none';
+  document.getElementById('app').classList.add('visible');
+  updateSidebar(); renderFlashcards();
+}
+window.addEventListener('DOMContentLoaded',()=>{
+  if(getKey()||localStorage.getItem('ff_skipped')) launchApp();
+  document.getElementById('api-key-input').addEventListener('keydown',e=>{if(e.key==='Enter')saveApiKey()});
+});
+
+// ════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════
+function saveMastered(){localStorage.setItem('ff_mastered',JSON.stringify(mastered));updateSidebar()}
+function updateSidebar(){
+  const m=mastered.length,t=VERBS.length;
+  document.getElementById('mastered-count').textContent=`${m} / ${t} mastered`;
+  document.getElementById('sidebar-progress').style.width=`${Math.round((m/t)*100)}%`;
+}
+function getFiltered(){
+  let v=VERBS;
+  if(selectedGroup!=='all') v=v.filter(x=>x.g===selectedGroup);
+  if(selectedLetter) v=v.filter(x=>x.letter===selectedLetter);
+  return v;
+}
+function getLetters(){return [...new Set(getFiltered().map(v=>v.letter))].sort()}
+function showView(view){
+  currentView=view;
+  document.querySelectorAll('[id^="view-"]').forEach(el=>el.style.display='none');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('view-'+view).style.display='block';
+  const nb=document.getElementById('nav-'+view);if(nb)nb.classList.add('active');
+  if(view==='flashcards') renderFlashcards();
+  else if(view==='notebook') renderNotebook();
+  else if(view==='conjugation') renderConjugation();
+  else if(view==='games') renderGames();
+  else if(view==='ai-tutor') renderAITutor();
+  else if(view==='stats') renderStats();
+}
+
+// ════════════════════════════════════════
+// FLASHCARDS
+// ════════════════════════════════════════
+function renderFlashcards(){
+  const filtered=getFiltered();
+  const letters=getLetters();
+  document.getElementById('view-flashcards').innerHTML=`
+    <div class="top-bar">
+      <h1>Flashcards</h1>
+      <span class="badge bg-gold">${filtered.length} verbs</span>
+      <button class="action-btn primary" onclick="startStudy()" style="font-size:12px;padding:7px 14px">▶ Study All</button>
+    </div>
+    <div class="content">
+      <div class="group-tabs">
+        ${[['all','All Groups','g-all'],['er','-ER Verbs','g-er'],['ir','-IR Verbs','g-ir'],['re','-RE Verbs','g-re'],['irr','Irregular','g-irr']].map(([g,l,cls])=>`
+          <button class="gtab ${cls} ${selectedGroup===g?'active':''}" onclick="setGroup('${g}')">${l}</button>`).join('')}
+      </div>
+      <div class="letter-filter">
+        <button class="lbtn all-l ${!selectedLetter?'active':''}" onclick="setLetter(null)">All</button>
+        ${letters.map(l=>`<button class="lbtn ${selectedLetter===l?'active':''}" onclick="setLetter('${l}')">${l}</button>`).join('')}
+      </div>
+      <div class="fc-grid">
+        ${filtered.map(v=>{
+          const idx=VERBS.indexOf(v),isMastered=mastered.includes(idx);
+          return `<div class="fcard ${isMastered?'mastered':''}" onclick="openStudy(${idx})">
+            <div class="fcard-fr">${v.fr}</div>
+            <div class="fcard-en">${v.en}</div>
+            <div class="fcard-group g-${v.g}">${{er:'-ER',ir:'-IR',re:'-RE',irr:'Irreg.'}[v.g]}</div>
+            ${v.ref?'<div style="font-size:10px;color:var(--muted);margin-top:3px">reflexive</div>':''}
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+function setGroup(g){selectedGroup=g;selectedLetter=null;renderFlashcards()}
+function setLetter(l){selectedLetter=l;renderFlashcards()}
+function startStudy(){const f=getFiltered();if(f.length)openStudy(VERBS.indexOf(f[0]))}
+
+// ════════════════════════════════════════
+// STUDY MODAL
+// ════════════════════════════════════════
+function openStudy(idx){
+  currentModalIdx=idx;revealed=false;
+  const v=VERBS[idx];
+  const conjs=getConjugations(v);
+  document.getElementById('modal-fr').textContent=v.fr;
+  document.getElementById('modal-en').textContent=v.en;
+  document.getElementById('modal-en').classList.remove('show');
+  document.getElementById('modal-word').textContent=v.fr;
+  document.getElementById('modal-meta').textContent=`${GROUP_LABELS[v.g]} · Letter ${v.letter} · ${mastered.includes(idx)?'✓ Mastered':'Not mastered yet'}`;
+  document.getElementById('flip-hint').textContent='Tap to reveal translation';
+  document.getElementById('conj-prev').innerHTML=`<b style="font-size:11px">Quick conjugation:</b>  ${PRONOUNS.slice(0,3).map((p,i)=>`<span style="font-family:'Playfair Display',serif;color:${GROUP_COLORS[v.g]}">${conjs[i]}</span><span style="color:var(--muted);font-size:11px"> (${p})</span>`).join('  ')}`;
+  document.getElementById('study-modal').classList.add('open');
+}
+function revealCard(){revealed=true;document.getElementById('modal-en').classList.add('show');document.getElementById('flip-hint').textContent=''}
+function closeStudy(){document.getElementById('study-modal').classList.remove('open')}
+function markMastered(){if(!mastered.includes(currentModalIdx)){mastered.push(currentModalIdx);saveMastered()}closeStudy();if(currentView==='flashcards')renderFlashcards()}
+function nextCard(){
+  const f=getFiltered(),fi=f.findIndex(v=>VERBS.indexOf(v)===currentModalIdx);
+  openStudy(VERBS.indexOf(f[(fi+1)%f.length]));
+}
+function studyWithAI(){studyVerbForAI=VERBS[currentModalIdx];closeStudy();showView('ai-tutor')}
+function goConjugate(){conjFilter=VERBS[currentModalIdx].fr;closeStudy();showView('conjugation')}
+
+// ════════════════════════════════════════
+// NOTEBOOK
+// ════════════════════════════════════════
+function renderNotebook(){
+  document.getElementById('view-notebook').innerHTML=`
+    <div class="top-bar"><h1>Notebook</h1><span class="badge bg-gold">Apple Pencil ✓</span><span class="badge bg-sage">Stylus Ready</span></div>
+    <div class="content">
+      <p class="section-sub">Write verbs, trace words, sketch mnemonics — Apple Pencil pressure sensitivity supported</p>
+      <div class="nb-section">
+        <div class="nb-hdr">
+          <span class="nb-title">Writing Canvas</span>
+          <div class="canvas-ctrls">
+            ${['#1A1714','#B5341A','#3D6B4F','#C9A84C','#2C5F8A','#5B3FA6'].map((c,i)=>`<div class="cdot ${i===0?'active':''}" style="background:${c}" onclick="setColor('${c}',this)"></div>`).join('')}
+            <div style="width:1px;height:18px;background:var(--border);margin:0 2px"></div>
+            ${[{s:2,l:'S'},{s:4,l:'M'},{s:8,l:'L'},{s:14,l:'XL'}].map((o,i)=>`<button class="sbtn ${i===0?'active':''}" onclick="setSize(${o.s},this)">${o.l}</button>`).join('')}
+          </div>
+        </div>
+        <canvas id="drawCanvas" height="380"></canvas>
+        <div class="canvas-bottom">
+          <button class="smbtn" onclick="clearCanvas()">🗑 Clear</button>
+          <button class="smbtn" onclick="undoLast()">↩ Undo</button>
+          <button class="smbtn" onclick="downloadCanvas()">⬇ Save</button>
+          <span style="flex:1"></span>
+          <span style="font-size:11px;color:var(--muted)">Press harder for thicker stroke</span>
+        </div>
+      </div>
+      <div class="nb-section">
+        <div class="nb-hdr"><span class="nb-title">Text Notes</span><span style="font-size:11px;color:var(--muted)">Auto-saved</span></div>
+        <textarea id="textNotes" placeholder="Type notes, sentences, tips, conjugation patterns..." style="width:100%;min-height:150px;border:none;padding:14px;font-size:14px;font-family:'DM Sans',sans-serif;resize:vertical;background:#FDFCFA;outline:none;line-height:1.9;color:var(--ink)" oninput="saveNotes()">${localStorage.getItem('ff_notes')||''}</textarea>
+      </div>
+    </div>`;
+  initCanvas();
+}
+function initCanvas(){
+  canvas=document.getElementById('drawCanvas');if(!canvas)return;
+  canvas.width=canvas.offsetWidth||800;ctx=canvas.getContext('2d');
+  ctx.lineCap='round';ctx.lineJoin='round';strokes=[];
+  ['pointerdown','pointermove','pointerup','pointercancel','pointerleave'].forEach((e,i)=>{
+    canvas.addEventListener(e,[startDraw,draw,endDraw,endDraw,endDraw][i],{passive:false});
+  });
+}
+function startDraw(e){e.preventDefault();drawing=true;currentStroke=[];const r=canvas.getBoundingClientRect(),sc=canvas.width/r.width;const lx=(e.clientX-r.left)*sc,ly=(e.clientY-r.top)*sc;const w=lineWidth*(0.5+(e.pressure||0.5));currentStroke.push({x:lx,y:ly,color:currentColor,width:w});ctx.beginPath();ctx.moveTo(lx,ly);canvas.setPointerCapture(e.pointerId);}
+function draw(e){if(!drawing)return;e.preventDefault();const r=canvas.getBoundingClientRect(),sc=canvas.width/r.width;const x=(e.clientX-r.left)*sc,y=(e.clientY-r.top)*sc;const w=lineWidth*(0.5+(e.pressure||0.5));ctx.strokeStyle=currentColor;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineTo(x,y);ctx.stroke();ctx.beginPath();ctx.moveTo(x,y);currentStroke.push({x,y,color:currentColor,width:w});}
+function endDraw(){if(!drawing)return;drawing=false;if(currentStroke.length)strokes.push([...currentStroke]);}
+function clearCanvas(){if(ctx){ctx.clearRect(0,0,canvas.width,canvas.height);strokes=[];}}
+function undoLast(){if(!strokes.length)return;strokes.pop();ctx.clearRect(0,0,canvas.width,canvas.height);strokes.forEach(s=>s.forEach((pt,i)=>{ctx.strokeStyle=pt.color;ctx.lineWidth=pt.width;ctx.lineCap='round';if(i===0){ctx.beginPath();ctx.moveTo(pt.x,pt.y)}else{ctx.lineTo(pt.x,pt.y);ctx.stroke();ctx.beginPath();ctx.moveTo(pt.x,pt.y)}}));}
+function setColor(c,el){currentColor=c;document.querySelectorAll('.cdot').forEach(d=>d.classList.remove('active'));el.classList.add('active')}
+function setSize(s,el){lineWidth=s;document.querySelectorAll('.sbtn').forEach(b=>b.classList.remove('active'));el.classList.add('active')}
+function downloadCanvas(){const tmp=document.createElement('canvas');tmp.width=canvas.width;tmp.height=canvas.height;const tc=tmp.getContext('2d');tc.fillStyle='#FDFCFA';tc.fillRect(0,0,tmp.width,tmp.height);tc.drawImage(canvas,0,0);const a=document.createElement('a');a.download='frenchflow-notes.png';a.href=tmp.toDataURL();a.click();}
+function saveNotes(){localStorage.setItem('ff_notes',document.getElementById('textNotes').value)}
+
+// ════════════════════════════════════════
+// CONJUGATION
+// ════════════════════════════════════════
+function renderConjugation(){
+  const verbs=conjFilter?VERBS.filter(v=>v.fr.toLowerCase().includes(conjFilter.toLowerCase())):VERBS;
+  document.getElementById('view-conjugation').innerHTML=`
+    <div class="top-bar"><h1>Conjugation</h1><span class="badge bg-sage">Présent Indicatif</span></div>
+    <div class="content">
+      <p class="section-sub">Regular -ER: drop -er + add e/es/e/ons/ez/ent · Regular -IR: drop -ir + add is/is/it/issons/issez/issent · Regular -RE: drop -re + add ds/ds/d/dons/dez/dent</p>
+      <input type="text" placeholder="Search any verb..." value="${conjFilter}" oninput="filterConj(this.value)" style="width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:10px;font-size:14px;font-family:'DM Sans',sans-serif;margin-bottom:18px;background:var(--white);outline:none;color:var(--ink)">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px">
+        ${verbs.slice(0,12).map(v=>{
+          const conjs=getConjugations(v);
+          return `<div class="conj-table">
+            <div class="conj-hdr" style="background:${GROUP_COLORS[v.g]};color:white">
+              <span style="font-family:'Playfair Display',serif;font-size:17px">${v.fr}</span>
+              <span style="font-size:11px;opacity:0.8;font-family:'DM Sans',sans-serif">${v.en}</span>
+            </div>
+            ${PRONOUNS.map((p,i)=>`<div class="conj-row"><span class="conj-p">${p}</span><span class="conj-v">${conjs[i]}</span></div>`).join('')}
+          </div>`;
+        }).join('')}
+      </div>
+      ${verbs.length>12?`<p style="text-align:center;margin-top:18px;color:var(--muted);font-size:13px">Showing 12 of ${verbs.length} — search to find specific verbs</p>`:''}
+    </div>`;
+}
+function filterConj(v){conjFilter=v;renderConjugation()}
+
+// ════════════════════════════════════════
+// GAMES HUB
+// ════════════════════════════════════════
+let activeGame = null;
+function renderGames(){
+  if(activeGame){renderActiveGame();return;}
+  document.getElementById('view-games').innerHTML=`
+    <div class="top-bar"><h1>Fun Activities</h1><span class="badge bg-purple">6 Games</span></div>
+    <div class="content">
+      <p class="section-sub">Choose an activity to practice your French verbs in a fun and interactive way</p>
+      <div class="game-select">
+        <div class="game-card" onclick="startGame('translate')">
+          <div class="game-icon">🔤</div>
+          <div class="game-title">Type the Translation</div>
+          <div class="game-desc">See a French verb, type its English meaning. Or reverse it!</div>
+        </div>
+        <div class="game-card" onclick="startGame('mcq')">
+          <div class="game-icon">🎯</div>
+          <div class="game-title">Multiple Choice Quiz</div>
+          <div class="game-desc">Pick the correct meaning from 4 options. Race against yourself!</div>
+        </div>
+        <div class="game-card" onclick="startGame('match')">
+          <div class="game-icon">🧩</div>
+          <div class="game-title">Matching Pairs</div>
+          <div class="game-desc">Match 8 French verbs to their English translations</div>
+        </div>
+        <div class="game-card" onclick="startGame('fillblank')">
+          <div class="game-icon">✍️</div>
+          <div class="game-title">Fill in the Blank</div>
+          <div class="game-desc">Complete French sentences by choosing the right verb</div>
+        </div>
+        <div class="game-card" onclick="startGame('scramble')">
+          <div class="game-icon">🔀</div>
+          <div class="game-title">Word Scramble</div>
+          <div class="game-desc">Unscramble the letters to spell the French verb</div>
+        </div>
+        <div class="game-card" onclick="startGame('conjugate')">
+          <div class="game-icon">🏋️</div>
+          <div class="game-title">Conjugation Challenge</div>
+          <div class="game-desc">Given a pronoun, type the correct conjugated form</div>
+        </div>
+      </div>
+    </div>`;
+}
+function startGame(game){activeGame=game;gameState={score:0,total:0,streak:0,wrong:0};renderActiveGame()}
+function exitGame(){activeGame=null;renderGames()}
+
+function renderActiveGame(){
+  if(activeGame==='translate') renderTranslateGame();
+  else if(activeGame==='mcq') renderMCQ();
+  else if(activeGame==='match') renderMatch();
+  else if(activeGame==='fillblank') renderFillBlank();
+  else if(activeGame==='scramble') renderScramble();
+  else if(activeGame==='conjugate') renderConjugateGame();
+}
+
+// ─── TRANSLATE GAME ───
+function renderTranslateGame(){
+  const pool=VERBS.filter((_,i)=>!mastered.includes(i)).length>5?VERBS.filter((_,i)=>!mastered.includes(i)):VERBS;
+  const v=pool[Math.floor(Math.random()*pool.length)];
+  const direction=Math.random()>0.5?'fr2en':'en2fr';
+  gameState.currentVerb=v;gameState.direction=direction;gameState.answered=false;
+  document.getElementById('view-games').innerHTML=`
+    <div class="top-bar"><h1>Type the Translation</h1><button class="action-btn" onclick="exitGame()" style="font-size:12px;padding:6px 12px">← Back</button></div>
+    <div class="content">
+      ${scoreBar()}
+      <div class="game-area">
+        <div style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px">${direction==='fr2en'?'Translate to English':'Translate to French'}</div>
+        <div class="game-q">${direction==='fr2en'?v.fr:v.en}</div>
+        <div class="game-hint">${direction==='fr2en'?GROUP_LABELS[v.g]:'Type the French infinitive'}</div>
+        <input class="game-input" id="trans-input" placeholder="Type your answer..." autocomplete="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter')checkTranslate()">
+        <div class="feedback" id="trans-fb"></div>
+        <div class="game-btns">
+          <button class="action-btn" onclick="checkTranslate()">Check ✓</button>
+          <button class="action-btn" onclick="showTranslateAnswer()">Reveal</button>
+          <button class="action-btn primary" onclick="renderTranslateGame()">Next →</button>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('trans-input').focus();
+}
+function checkTranslate(){
+  if(gameState.answered)return;
+  const input=document.getElementById('trans-input');
+  const val=input.value.trim().toLowerCase();
+  const v=gameState.currentVerb;
+  const correct=(gameState.direction==='fr2en'?v.en:v.fr).toLowerCase();
+  const ok=correct.split('/').some(part=>val===part.trim().toLowerCase())||val===correct;
+  gameState.answered=true;
+  const fb=document.getElementById('trans-fb');
+  if(ok){
+    input.classList.add('correct');fb.className='feedback ok';fb.textContent='✓ Parfait!';
+    gameState.score++;gameState.streak++;gameState.total++;
+    if(!mastered.includes(VERBS.indexOf(v))&&gameState.streak>=3){mastered.push(VERBS.indexOf(v));saveMastered();}
+  }else{
+    input.classList.add('wrong');fb.className='feedback bad';
+    fb.textContent=`✗ Answer: ${gameState.direction==='fr2en'?v.en:v.fr}`;
+    gameState.streak=0;gameState.wrong++;gameState.total++;
+  }
+  updateScoreBar();
+  setTimeout(()=>renderTranslateGame(),ok?1200:2000);
+}
+function showTranslateAnswer(){
+  const v=gameState.currentVerb;
+  const fb=document.getElementById('trans-fb');
+  fb.className='feedback';fb.style.color='var(--muted)';
+  fb.textContent=`Answer: ${gameState.direction==='fr2en'?v.en:v.fr}`;
+  gameState.answered=true;gameState.streak=0;
+}
+
+// ─── MCQ ───
+function renderMCQ(){
+  const pool=VERBS;
+  const v=pool[Math.floor(Math.random()*pool.length)];
+  const wrong=pool.filter(x=>x!==v).sort(()=>Math.random()-0.5).slice(0,3);
+  const opts=[v,...wrong].sort(()=>Math.random()-0.5);
+  gameState.currentVerb=v;gameState.answered=false;
+  document.getElementById('view-games').innerHTML=`
+    <div class="top-bar"><h1>Multiple Choice Quiz</h1><button class="action-btn" onclick="exitGame()" style="font-size:12px;padding:6px 12px">← Back</button></div>
+    <div class="content">
+      ${scoreBar()}
+      <div class="game-area">
+        <div style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px">What does this mean?</div>
+        <div class="game-q">${v.fr}</div>
+        <div class="game-hint" style="margin-bottom:0">${GROUP_LABELS[v.g]}</div>
+        <div class="game-opts">
+          ${opts.map(o=>`<button class="opt-btn" onclick="checkMCQ(this,'${o.fr}')">${o.en}</button>`).join('')}
+        </div>
+        <div class="feedback" id="mcq-fb"></div>
+      </div>
+    </div>`;
+}
+function checkMCQ(el,fr){
+  if(gameState.answered)return;
+  gameState.answered=true;
+  const correct=fr===gameState.currentVerb.fr;
+  const fb=document.getElementById('mcq-fb');
+  document.querySelectorAll('.opt-btn').forEach(b=>b.classList.add('disabled'));
+  if(correct){
+    el.classList.add('correct');fb.className='feedback ok';fb.textContent='✓ Correct! Bravo!';
+    gameState.score++;gameState.streak++;gameState.total++;
+  }else{
+    el.classList.add('wrong');fb.className='feedback bad';fb.textContent=`✗ It was: ${gameState.currentVerb.en}`;
+    document.querySelectorAll('.opt-btn').forEach(b=>{if(!b.classList.contains('wrong'))b.classList.add('correct')});
+    gameState.streak=0;gameState.wrong++;gameState.total++;
+  }
+  updateScoreBar();
+  setTimeout(()=>renderMCQ(),correct?1000:2000);
+}
+
+// ─── MATCHING ───
+let matchSelected=null,matchedPairs=0;
+function renderMatch(){
+  const pool=VERBS.sort(()=>Math.random()-0.5).slice(0,8);
+  gameState.matchVerbs=pool;matchSelected=null;matchedPairs=0;
+  const frWords=[...pool].sort(()=>Math.random()-0.5);
+  const enWords=[...pool].sort(()=>Math.random()-0.5);
+  document.getElementById('view-games').innerHTML=`
+    <div class="top-bar"><h1>Matching Pairs</h1><button class="action-btn" onclick="exitGame()" style="font-size:12px;padding:6px 12px">← Back</button></div>
+    <div class="content">
+      <p class="section-sub">Match each French verb to its English meaning. ${gameState.total>0?`Score: ${gameState.score} correct`:''}</p>
+      <div class="match-grid">
+        <div class="match-col">${frWords.map(v=>`<div class="match-card" data-fr="${v.fr}" data-type="fr" onclick="selectMatch(this)">${v.fr}</div>`).join('')}</div>
+        <div class="match-col">${enWords.map(v=>`<div class="match-card" data-fr="${v.fr}" data-type="en" onclick="selectMatch(this)">${v.en}</div>`).join('')}</div>
+      </div>
+      <div class="feedback" id="match-fb" style="margin-top:14px;text-align:center"></div>
+    </div>`;
+}
+function selectMatch(el){
+  if(el.classList.contains('matched'))return;
+  if(!matchSelected){matchSelected=el;el.classList.add('selected');return;}
+  if(matchSelected===el){matchSelected.classList.remove('selected');matchSelected=null;return;}
+  const a=matchSelected,b=el;
+  a.classList.remove('selected');
+  if(a.dataset.fr===b.dataset.fr){
+    a.classList.add('matched');b.classList.add('matched');
+    matchedPairs++;gameState.score++;gameState.total++;
+    if(matchedPairs===8){
+      document.getElementById('match-fb').innerHTML=`<span style="color:var(--sage);font-size:16px;font-weight:500">🎉 All matched! Félicitations!</span> <button class="action-btn primary" onclick="renderMatch()" style="margin-left:10px;font-size:12px;padding:6px 14px">Play again</button>`;
+    }
+  }else{
+    a.classList.add('wrong-flash');b.classList.add('wrong-flash');
+    gameState.total++;
+    setTimeout(()=>{a.classList.remove('wrong-flash');b.classList.remove('wrong-flash')},400);
+  }
+  matchSelected=null;
+  updateScoreBar();
+}
+
+// ─── FILL IN THE BLANK ───
+const SENTENCES = [
+  {template:"Je ___ le français tous les jours.",verb:"Étudier",slot:"étudie",en:"I study French every day."},
+  {template:"Elle ___ une chanson magnifique.",verb:"Chanter",slot:"chante",en:"She sings a beautiful song."},
+  {template:"Nous ___ au restaurant ce soir.",verb:"Dîner",slot:"dînons",en:"We are having dinner at the restaurant tonight."},
+  {template:"Tu ___ tes clés encore une fois?",verb:"Oublier",slot:"oublies",en:"You are forgetting your keys again?"},
+  {template:"Ils ___ au football le weekend.",verb:"Jouer",slot:"jouent",en:"They play football on weekends."},
+  {template:"Je ___ apprendre le piano.",verb:"Vouloir",slot:"veux",en:"I want to learn the piano."},
+  {template:"Vous ___ très bien le français.",verb:"Parler",slot:"parlez",en:"You speak French very well."},
+  {template:"Il ___ ses devoirs après l'école.",verb:"Finir",slot:"finit",en:"He finishes his homework after school."},
+  {template:"Nous ___ le train à midi.",verb:"Attendre",slot:"attendons",en:"We are waiting for the train at noon."},
+  {template:"Elle ___ un livre intéressant.",verb:"Lire",slot:"lit",en:"She reads an interesting book."},
+  {template:"Je ___ au marché le matin.",verb:"Aller",slot:"vais",en:"I go to the market in the morning."},
+  {template:"Ils ___ beaucoup de temps ensemble.",verb:"Passer",slot:"passent",en:"They spend a lot of time together."},
+  {template:"Tu ___ quelque chose à manger?",verb:"Vouloir",slot:"veux",en:"Do you want something to eat?"},
+  {template:"Nous ___ une maison en banlieue.",verb:"Habiter",slot:"habitons",en:"We live in a house in the suburbs."},
+  {template:"Il ___ son café lentement.",verb:"Boire",slot:"boit",en:"He drinks his coffee slowly."},
+  {template:"Je ___ du pain à la boulangerie.",verb:"Acheter",slot:"achète",en:"I buy bread at the bakery."},
+  {template:"Elle ___ ses enfants à l'école.",verb:"Apporter",slot:"apporte",en:"She brings her children to school."},
+  {template:"Vous ___ la fenêtre s'il vous plaît?",verb:"Fermer",slot:"fermez",en:"Could you close the window please?"},
+];
+function renderFillBlank(){
+  const s=SENTENCES[Math.floor(Math.random()*SENTENCES.length)];
+  const wrongs=VERBS.filter(v=>v.fr!==s.verb).sort(()=>Math.random()-0.5).slice(0,3);
+  const opts=[{fr:s.verb,slot:s.slot},...wrongs.map(v=>({fr:v.fr,slot:getConjugations(v)[0]}))].sort(()=>Math.random()-0.5);
+  gameState.currentSentence=s;gameState.answered=false;
+  document.getElementById('view-games').innerHTML=`
+    <div class="top-bar"><h1>Fill in the Blank</h1><button class="action-btn" onclick="exitGame()" style="font-size:12px;padding:6px 12px">← Back</button></div>
+    <div class="content">
+      ${scoreBar()}
+      <div class="game-area">
+        <div style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:14px;text-transform:uppercase;letter-spacing:1px">Complete the sentence</div>
+        <div style="font-family:'Playfair Display',serif;font-size:22px;text-align:center;line-height:1.6;margin-bottom:8px">${s.template}</div>
+        <div style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:20px;font-style:italic">"${s.en}"</div>
+        <div class="game-opts">
+          ${opts.map(o=>`<button class="opt-btn" onclick="checkFillBlank(this,'${o.fr}')" style="font-family:'Playfair Display',serif;font-style:italic;font-size:16px">${o.slot}<span style="display:block;font-size:11px;font-style:normal;font-family:'DM Sans',sans-serif;color:var(--muted);margin-top:3px">${o.fr}</span></button>`).join('')}
+        </div>
+        <div class="feedback" id="fb-fb"></div>
+      </div>
+    </div>`;
+}
+function checkFillBlank(el,fr){
+  if(gameState.answered)return;gameState.answered=true;
+  const correct=fr===gameState.currentSentence.verb;
+  document.querySelectorAll('.opt-btn').forEach(b=>b.classList.add('disabled'));
+  const fb=document.getElementById('fb-fb');
+  if(correct){el.classList.add('correct');fb.className='feedback ok';fb.textContent='✓ Correct! Très bien!';gameState.score++;gameState.streak++;gameState.total++;}
+  else{el.classList.add('wrong');fb.className='feedback bad';fb.textContent=`✗ Correct verb: ${gameState.currentSentence.verb}`;gameState.streak=0;gameState.wrong++;gameState.total++;}
+  updateScoreBar();
+  setTimeout(()=>renderFillBlank(),correct?1200:2200);
+}
+
+// ─── SCRAMBLE ───
+function renderScramble(){
+  const v=VERBS[Math.floor(Math.random()*VERBS.length)];
+  const clean=v.fr.replace(/^(Se |S')/i,'');
+  const scrambled=clean.split('').sort(()=>Math.random()-0.5).join('');
+  gameState.currentVerb=v;gameState.scrambleAnswer=clean;gameState.answered=false;
+  document.getElementById('view-games').innerHTML=`
+    <div class="top-bar"><h1>Word Scramble</h1><button class="action-btn" onclick="exitGame()" style="font-size:12px;padding:6px 12px">← Back</button></div>
+    <div class="content">
+      ${scoreBar()}
+      <div class="game-area">
+        <div style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px">Unscramble the French verb</div>
+        <div class="game-q" style="letter-spacing:6px;color:var(--gold)">${scrambled.toUpperCase()}</div>
+        <div class="game-hint">Meaning: <b>${v.en}</b> · ${GROUP_LABELS[v.g]}</div>
+        <input class="game-input" id="scram-input" placeholder="Type the verb..." autocomplete="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter')checkScramble()">
+        <div class="feedback" id="scram-fb"></div>
+        <div class="game-btns">
+          <button class="action-btn" onclick="checkScramble()">Check ✓</button>
+          <button class="action-btn" onclick="document.getElementById('scram-fb').textContent='Answer: '+gameState.scrambleAnswer;gameState.answered=true">Reveal</button>
+          <button class="action-btn primary" onclick="renderScramble()">Next →</button>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('scram-input').focus();
+}
+function checkScramble(){
+  if(gameState.answered)return;
+  const val=document.getElementById('scram-input').value.trim().toLowerCase();
+  const correct=val===gameState.scrambleAnswer.toLowerCase();
+  gameState.answered=true;
+  const input=document.getElementById('scram-input');
+  const fb=document.getElementById('scram-fb');
+  if(correct){input.classList.add('correct');fb.className='feedback ok';fb.textContent='✓ Magnifique!';gameState.score++;gameState.streak++;gameState.total++;}
+  else{input.classList.add('wrong');fb.className='feedback bad';fb.textContent=`✗ Answer: ${gameState.scrambleAnswer}`;gameState.streak=0;gameState.wrong++;gameState.total++;}
+  updateScoreBar();
+  setTimeout(()=>renderScramble(),correct?1200:2000);
+}
+
+// ─── CONJUGATION CHALLENGE ───
+function renderConjugateGame(){
+  const v=VERBS.filter(x=>x.g!=='irr'||CONJ.irr.custom[x.fr])[Math.floor(Math.random()*VERBS.length)];
+  const pIdx=Math.floor(Math.random()*6);
+  const conjs=getConjugations(v);
+  gameState.currentVerb=v;gameState.pIdx=pIdx;gameState.conjAnswer=conjs[pIdx];gameState.answered=false;
+  document.getElementById('view-games').innerHTML=`
+    <div class="top-bar"><h1>Conjugation Challenge</h1><button class="action-btn" onclick="exitGame()" style="font-size:12px;padding:6px 12px">← Back</button></div>
+    <div class="content">
+      ${scoreBar()}
+      <div class="game-area">
+        <div style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px">Conjugate in the présent</div>
+        <div class="game-q">${v.fr}</div>
+        <div class="game-hint">${v.en} · Pronoun: <b style="color:var(--ink)">${PRONOUNS[pIdx]}</b></div>
+        <input class="game-input" id="conj-input" placeholder="Type the conjugated form..." autocomplete="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter')checkConjGame()">
+        <div class="feedback" id="conj-fb"></div>
+        <div class="game-btns">
+          <button class="action-btn" onclick="checkConjGame()">Check ✓</button>
+          <button class="action-btn" onclick="document.getElementById('conj-fb').textContent='Answer: '+gameState.conjAnswer;gameState.answered=true">Reveal</button>
+          <button class="action-btn primary" onclick="renderConjugateGame()">Next →</button>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('conj-input').focus();
+}
+function checkConjGame(){
+  if(gameState.answered)return;
+  const val=document.getElementById('conj-input').value.trim().toLowerCase();
+  const correct=val===gameState.conjAnswer.toLowerCase();
+  gameState.answered=true;
+  const input=document.getElementById('conj-input');
+  const fb=document.getElementById('conj-fb');
+  if(correct){input.classList.add('correct');fb.className='feedback ok';fb.textContent='✓ Parfait!';gameState.score++;gameState.streak++;gameState.total++;}
+  else{input.classList.add('wrong');fb.className='feedback bad';fb.textContent=`✗ Answer: ${gameState.conjAnswer}`;gameState.streak=0;gameState.wrong++;gameState.total++;}
+  updateScoreBar();
+  setTimeout(()=>renderConjugateGame(),correct?1200:2200);
+}
+
+function scoreBar(){
+  return `<div class="score-bar">
+    <div class="score-item"><div class="score-n" style="color:var(--sage)">${gameState.score||0}</div><div class="score-l">Correct</div></div>
+    <div class="score-item"><div class="score-n" style="color:var(--rouge)">${gameState.wrong||0}</div><div class="score-l">Wrong</div></div>
+    <div class="score-item"><div class="score-n" style="color:var(--gold)">${gameState.streak||0}</div><div class="score-l">Streak 🔥</div></div>
+  </div>`;
+}
+function updateScoreBar(){
+  const bars=document.querySelectorAll('.score-bar');
+  bars.forEach(bar=>{
+    const nums=bar.querySelectorAll('.score-n');
+    if(nums[0])nums[0].textContent=gameState.score||0;
+    if(nums[1])nums[1].textContent=gameState.wrong||0;
+    if(nums[2])nums[2].textContent=gameState.streak||0;
+  });
+}
+
+// ════════════════════════════════════════
+// AI TUTOR
+// ════════════════════════════════════════
+function renderAITutor(){
+  document.getElementById('view-ai-tutor').innerHTML=`
+    <div class="top-bar"><h1>AI Tutor</h1><div class="aidot"></div><span style="font-size:13px;color:var(--muted)">Powered by Claude</span></div>
+    <div class="content" style="display:flex;gap:18px;align-items:flex-start">
+      <div style="flex:1;min-width:0">
+        <div class="pill-tabs">
+          <button class="ptab active" onclick="setAIMode('practice',this)">Practice</button>
+          <button class="ptab" onclick="setAIMode('explain',this)">Explain</button>
+          <button class="ptab" onclick="setAIMode('sentences',this)">Sentences</button>
+          <button class="ptab" onclick="setAIMode('quiz',this)">Quiz</button>
+          <button class="ptab" onclick="setAIMode('story',this)">Story</button>
+        </div>
+        <div class="ai-section">
+          <div class="ai-hdr">
+            <div class="aidot"></div>
+            <span style="font-size:13px;font-weight:500">French AI Tutor</span>
+            <button onclick="clearChat()" style="margin-left:auto;background:none;border:none;cursor:pointer;font-size:12px;color:var(--muted)">Clear</button>
+          </div>
+          <div class="chat-msgs" id="chat-msgs">
+            <div class="msg ai">Bonjour! 🇫🇷 I'm your AI French tutor. I can help with all ${VERBS.length} verbs across all groups — regular -ER, -IR, -RE verbs and irregular verbs.\n\nWhat would you like to practice today?</div>
+          </div>
+          <div class="qprompts" id="qprompts">
+            <button class="qp" onclick="qp('Make 3 example sentences using Aimer, from easy to advanced')">Aimer examples</button>
+            <button class="qp" onclick="qp('Quiz me on 5 irregular verbs')">Quiz irregulars</button>
+            <button class="qp" onclick="qp('Explain the difference between -ER, -IR and -RE verb groups')">Verb groups</button>
+            <button class="qp" onclick="qp('Write a short story in French using 6 verbs from my list')">French story</button>
+            <button class="qp" onclick="qp('Give me memory tricks for être, avoir, aller and faire')">Memory tricks</button>
+          </div>
+          <div class="chat-row">
+            <textarea class="chat-in" id="chat-in" placeholder="Ask anything..." rows="2" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"></textarea>
+            <button class="send-btn" id="send-btn" onclick="sendChat()">Send ↑</button>
+          </div>
+        </div>
+      </div>
+      <div style="width:170px;flex-shrink:0">
+        <p style="font-size:10px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px">Quick practice</p>
+        <div style="display:flex;flex-direction:column;gap:5px;max-height:500px;overflow-y:auto">
+          ${VERBS.map(v=>`<button onclick="qp('Teach me ${v.fr} (${v.en}): conjugation, 2 sentences, memory tip, then quiz me')" style="text-align:left;padding:7px 10px;border:1px solid var(--border);border-radius:9px;background:var(--white);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:11px;color:var(--ink);transition:border-color 0.15s" onmouseover="this.style.borderColor='#C9A84C'" onmouseout="this.style.borderColor='var(--border)'">
+            <div style="font-family:'Playfair Display',serif;font-style:italic;font-size:13px">${v.fr}</div>
+            <div style="font-size:10px;color:var(--muted)">${v.en}</div>
+          </button>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  chatHistory=[];
+  if(studyVerbForAI){const v=studyVerbForAI;studyVerbForAI=null;setTimeout(()=>qp(`Deep dive on "${v.fr}" (${v.en}): full conjugation, 3 sentences easy→hard, a memory trick, then give me a 3-question quiz`),200);}
+}
+function setAIMode(m,el){aiMode=m;document.querySelectorAll('.ptab').forEach(b=>b.classList.remove('active'));el.classList.add('active');const p={practice:['Practice Parler','Drill être','Random verb'],explain:['Explain -IR group','Reflexive verbs','Stem-changing verbs'],sentences:['Daily routine story','5 sentences Chercher','Dialogue using 4 verbs'],quiz:['10-question quiz','Conjugation test','Group 4 irregulars'],story:['Morning routine story','Story with 8 verbs','Funny short story']};const qel=document.getElementById('qprompts');if(qel)qel.innerHTML=p[m].map(t=>`<button class="qp" onclick="qp('${t}')">${t}</button>`).join('');}
+function qp(t){const i=document.getElementById('chat-in');if(i){i.value=t;sendChat();}}
+function clearChat(){chatHistory=[];const m=document.getElementById('chat-msgs');if(m)m.innerHTML='<div class="msg ai">Chat cleared! What shall we practice? 📚</div>';}
+async function sendChat(){
+  const input=document.getElementById('chat-in'),btn=document.getElementById('send-btn'),msgs=document.getElementById('chat-msgs');
+  if(!input||!msgs)return;
+  const text=input.value.trim();if(!text)return;
+  const key=getKey();
+  if(!key){
+    msgs.innerHTML+=`<div class="msg ai" style="border:1px solid var(--gold-light);background:var(--gold-light);color:#7A5A10">🔑 API Key needed. Click "Add / Change API Key" in the sidebar to add your free Anthropic key from console.anthropic.com</div>`;
+    msgs.scrollTop=msgs.scrollHeight;return;
+  }
+  input.value='';btn.disabled=true;
+  msgs.innerHTML+=`<div class="msg user">${text.replace(/</g,'&lt;')}</div>`;
+  const lid='l'+Date.now();
+  msgs.innerHTML+=`<div class="msg ai" id="${lid}" style="opacity:0.5">✦ Thinking...</div>`;
+  msgs.scrollTop=msgs.scrollHeight;
+  chatHistory.push({role:'user',content:text});
+  try{
+    const vList=VERBS.map(v=>`${v.fr} (${v.en}, ${v.g})`).join(', ');
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({
+        model:'claude-opus-4-5',max_tokens:1200,
+        system:`You are an expert, encouraging French tutor. The student is learning ${VERBS.length} French verbs across 4 groups:
+- Group 1 (Regular -ER): ~100 verbs
+- Group 2 (Regular -IR): finir, choisir, réussir, etc.
+- Group 3 (Regular -RE): attendre, vendre, perdre, etc.
+- Group 4 (Irregular): être, avoir, aller, faire, pouvoir, vouloir, etc.
+
+All verbs: ${vList}
+
+Teaching style:
+- Always show French sentences with English translation below
+- Format conjugation clearly: pronoun → conjugated form
+- Give memory tips when helpful
+- Be encouraging, correct gently
+- Keep responses under 350 words unless doing a full quiz/story
+- Current mode: ${aiMode}`,
+        messages:chatHistory
+      })
+    });
+    const data=await resp.json();
+    if(data.error)throw new Error(data.error.message);
+    const reply=data.content?.map(c=>c.text||'').join('')||'No response.';
+    chatHistory.push({role:'assistant',content:reply});
+    const le=document.getElementById(lid);
+    if(le)le.outerHTML=`<div class="msg ai">${reply.replace(/</g,'&lt;').replace(/\n/g,'<br>')}</div>`;
+  }catch(err){
+    const le=document.getElementById(lid);
+    const em=err.message.includes('401')?'Invalid API key — click "Add / Change API Key" in the sidebar.':err.message.includes('429')?'Rate limit — please wait a moment.':'Error: '+err.message;
+    if(le)le.outerHTML=`<div class="msg ai" style="color:var(--rouge)">${em}</div>`;
+  }
+  btn.disabled=false;if(msgs)msgs.scrollTop=msgs.scrollHeight;
+}
+
+// ════════════════════════════════════════
+// STATS
+// ════════════════════════════════════════
+function renderStats(){
+  const groups=['er','ir','re','irr'];
+  const gNames={er:'Group 1 · -ER',ir:'Group 2 · -IR',re:'Group 3 · -RE',irr:'Group 4 · Irregular'};
+  const gColors={er:'var(--sage)',ir:'var(--blue)',re:'var(--purple)',irr:'var(--orange)'};
+  document.getElementById('view-stats').innerHTML=`
+    <div class="top-bar"><h1>My Progress</h1></div>
+    <div class="content">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-num">${mastered.length}</div><div class="stat-lbl">Mastered</div></div>
+        <div class="stat-card"><div class="stat-num">${VERBS.length-mastered.length}</div><div class="stat-lbl">Still learning</div></div>
+        <div class="stat-card"><div class="stat-num">${Math.round((mastered.length/VERBS.length)*100)}%</div><div class="stat-lbl">Complete</div></div>
+        <div class="stat-card"><div class="stat-num">${VERBS.length}</div><div class="stat-lbl">Total verbs</div></div>
+      </div>
+      <div class="prog-section">
+        <h3 style="font-family:'Playfair Display',serif;font-size:18px;margin-bottom:14px">Progress by Group</h3>
+        ${groups.map(g=>{
+          const total=VERBS.filter(v=>v.g===g).length;
+          const done=VERBS.filter((v,i)=>v.g===g&&mastered.includes(i)).length;
+          const pct=Math.round((done/total)*100);
+          return `<div class="prog-item">
+            <span class="prog-lbl" style="font-size:11px">${gNames[g]}</span>
+            <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${gColors[g]}"></div></div>
+            <span class="prog-count">${done}/${total}</span>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="prog-section">
+        <h3 style="font-family:'Playfair Display',serif;font-size:18px;margin-bottom:14px">Recently Mastered</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:7px">
+          ${mastered.slice(-24).map(i=>`<span style="padding:4px 11px;background:var(--sage-light);color:var(--sage);border-radius:20px;font-size:13px;font-family:'Playfair Display',serif;font-style:italic">${VERBS[i]?.fr||''}</span>`).join('')||'<span style="color:var(--muted);font-size:14px">Start mastering verbs to see them here!</span>'}
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:14px">
+        <button onclick="if(confirm('Reset all progress?')){mastered=[];saveMastered();renderStats()}" style="padding:7px 18px;border:1px solid var(--rouge);color:var(--rouge);background:none;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px">Reset progress</button>
+      </div>
+    </div>`;
+}
+</script>
+</body>
+</html>
